@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders — Irani Cafe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/enhanced.css">
+</head>
+<script>if (!localStorage.getItem('token')) window.location.href = 'login.html';</script>
+
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="logo cafe-logo">☕ Irani Cafe</a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">🍽️ Menu</a>
+        <a href="favorites.html" class="nav-link">❤️ Favourites</a>
+        <a href="profile.html" class="nav-link">👤 Profile</a>
+        <a href="cart.html" class="nav-link">🛒 Cart</a>
+        <a href="#" id="logout-btn" class="nav-link logout-link">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-container" style="max-width:800px">
+    <h1 class="section-hd" style="font-size:1.75rem;margin-bottom:0.25rem">📋 Order History</h1>
+    <p style="color:#6b5344;margin-bottom:1.5rem;font-size:0.9rem">Track your orders and leave reviews on completed ones
+    </p>
+    <div id="orders-container">
+      <p style="color:#6b5344">⏳ Loading your orders…</p>
+    </div>
+  </div>
+
+  <!-- ── Review Modal ─────────────────────────────────────────── -->
+  <div id="review-modal"
+    style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:300;align-items:center;justify-content:center">
+    <div
+      style="background:#fff;border-radius:20px;padding:1.75rem;width:90%;max-width:460px;box-shadow:0 20px 60px rgba(0,0,0,0.25)">
+      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.25rem">
+        <span style="font-size:1.5rem">⭐</span>
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.25rem;color:#2d1b0e">Leave a Review</h3>
+      </div>
+      <p id="review-order-label" style="font-size:0.8rem;color:#94a3b8;margin-bottom:1.25rem"></p>
+
+      <!-- Interactive star rating -->
+      <div style="margin-bottom:1rem">
+        <div
+          style="font-size:0.78rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:#374151;margin-bottom:0.5rem">
+          Your Rating</div>
+        <div class="star-input" id="star-input" style="gap:0.5rem">
+          <span onclick="setRating(1)" onmouseover="hoverStar(1)" onmouseout="hoverStar(0)">★</span>
+          <span onclick="setRating(2)" onmouseover="hoverStar(2)" onmouseout="hoverStar(0)">★</span>
+          <span onclick="setRating(3)" onmouseover="hoverStar(3)" onmouseout="hoverStar(0)">★</span>
+          <span onclick="setRating(4)" onmouseover="hoverStar(4)" onmouseout="hoverStar(0)">★</span>
+          <span onclick="setRating(5)" onmouseover="hoverStar(5)" onmouseout="hoverStar(0)">★</span>
+        </div>
+        <input type="hidden" id="review-rating" value="0">
+        <div id="rating-label" style="font-size:0.8rem;color:#94a3b8;margin-top:0.3rem">Click a star to rate</div>
+      </div>
+
+      <div style="margin-bottom:1.1rem">
+        <div
+          style="font-size:0.78rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:#374151;margin-bottom:0.5rem">
+          Comment (optional)</div>
+        <textarea id="review-comment" placeholder="Tell us about your experience…" rows="3"
+          style="width:100%;padding:0.65rem;border:1.5px solid #e2e8f0;border-radius:10px;font-size:0.875rem;resize:vertical;font-family:'Inter',sans-serif;outline:none;transition:border-color 0.2s">
+        </textarea>
+      </div>
+
+      <div id="review-msg" style="margin-bottom:0.5rem"></div>
+      <div style="display:flex;gap:0.75rem;justify-content:flex-end">
+        <button onclick="closeReviewModal()"
+          style="padding:0.55rem 1.1rem;border:1.5px solid #e2e8f0;border-radius:8px;background:#f8fafc;cursor:pointer;font-weight:600;font-family:'Inter',sans-serif">Cancel</button>
+        <button onclick="submitReview()"
+          style="padding:0.55rem 1.1rem;border:none;border-radius:8px;background:linear-gradient(135deg,#6F4E37,#C19A6B);color:#fff;cursor:pointer;font-weight:700;font-family:'Inter',sans-serif">Submit
+          Review</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/orders.js"></script>
+
+  <!-- Star rating logic -->
+  <script>
+    const ratingLabels = { 1: '😞 Terrible', 2: '😕 Poor', 3: '😐 Average', 4: '😊 Good', 5: '😍 Excellent!' };
+    let selectedRating = 0;
+
+    function hoverStar(val) {
+      // On mouseout val=0 → restore selected; on mouseover show preview
+      colorStars(val > 0 ? val : selectedRating);
+    }
+
+    function setRating(val) {
+      selectedRating = val;
+      document.getElementById('review-rating').value = val;
+      document.getElementById('rating-label').textContent = ratingLabels[val] || '';
+      colorStars(val);
+    }
+
+    function colorStars(val) {
+      document.querySelectorAll('#star-input span').forEach((s, i) => {
+        s.style.color = (i < val) ? '#f59e0b' : '#cbd5e1';
+      });
+    }
+
+    const origOpen = window.openReviewModal;
+    window.openReviewModal = function (orderId) {
+      selectedRating = 0;
+      document.getElementById('review-rating').value = 0;
+      document.getElementById('rating-label').textContent = 'Click a star to rate';
+      colorStars(0);
+      if (origOpen) origOpen(orderId);
+      else {
+        window._reviewingOrderId = orderId;
+        document.getElementById('review-order-label').textContent = `Order #${orderId.slice(-8).toUpperCase()}`;
+        document.getElementById('review-comment').value = '';
+        document.getElementById('review-msg').innerHTML = '';
+        document.getElementById('review-modal').style.display = 'flex';
+      }
+    };
+
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) logoutBtn.addEventListener('click', e => {
+      e.preventDefault();
+      localStorage.removeItem('token'); localStorage.removeItem('user'); localStorage.removeItem('cart');
+      window.location.href = 'login.html';
+    });
+  </script>
+</body>
+
+</html>

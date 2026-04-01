@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generate Slip — Admin Panel</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar no-print">
+      <div class="sidebar-logo">
+        <h1>☕ Irani Cafe</h1>
+        <p>Admin Panel</p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+        <a href="orders.html" class="nav-item"><span class="icon">📋</span> Orders</a>
+        <a href="customers.html" class="nav-item"><span class="icon">👥</span> Customers</a>
+        <a href="reviews.html" class="nav-item"><span class="icon">⭐</span> Reviews</a>
+        <a href="slip.html" class="nav-item active"><span class="icon">🧾</span> Generate Slip</a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary btn-block" onclick="adminApi.logout()">🚪 Logout</button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <div class="topbar no-print">
+        <h2>Generate Payment Slip</h2>
+        <span id="admin-name" class="admin-badge">Admin</span>
+      </div>
+      <div class="page-content">
+
+        <!-- Search -->
+        <div class="card no-print" style="margin-bottom:1.5rem">
+          <div class="card-body">
+            <div style="display:flex;gap:0.75rem;align-items:flex-end">
+              <div class="filter-group" style="flex:1;">
+                <label>Enter Order ID</label>
+                <input type="text" id="order-id-input" placeholder="e.g. 64a7c3..." style="width:100%">
+              </div>
+              <button class="btn btn-primary" onclick="loadSlip()">🔍 Load Slip</button>
+            </div>
+            <div id="search-msg" style="margin-top:0.75rem"></div>
+          </div>
+        </div>
+
+        <!-- Slip Preview -->
+        <div id="slip-wrapper" style="display:none">
+          <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-bottom:1rem" class="no-print">
+            <button class="btn btn-success" onclick="window.print()">🖨️ Download / Print PDF</button>
+          </div>
+
+          <div class="slip-container" id="slip-preview">
+            <div class="slip-header">
+              <h2>☕ Irani Cafe</h2>
+              <p>Payment Receipt</p>
+            </div>
+
+            <div class="slip-row">
+              <span class="label">Order ID</span>
+              <span class="val" id="slip-order-id"></span>
+            </div>
+            <div class="slip-row">
+              <span class="label">Customer</span>
+              <span class="val" id="slip-customer"></span>
+            </div>
+            <div class="slip-row">
+              <span class="label">Date</span>
+              <span class="val" id="slip-date"></span>
+            </div>
+            <div class="slip-row">
+              <span class="label">Payment Method</span>
+              <span class="val" id="slip-payment"></span>
+            </div>
+            <div class="slip-row">
+              <span class="label">Status</span>
+              <span class="val" id="slip-status"></span>
+            </div>
+
+            <div class="slip-items">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th style="text-align:center">Qty</th>
+                    <th style="text-align:right">Price</th>
+                    <th style="text-align:right">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody id="slip-items-body"></tbody>
+              </table>
+            </div>
+
+            <div class="slip-total" id="slip-total"></div>
+
+            <div
+              style="text-align:center;margin-top:1.5rem;color:#94a3b8;font-size:0.75rem;border-top:1px dashed #e2e8f0;padding-top:1rem">
+              Thank you for visiting Irani Cafe! ☕
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    if (!adminApi.isAdmin()) window.location.href = '../login.html';
+    const user = adminApi.getAdminUser();
+    if (user) document.getElementById('admin-name').textContent = user.name || 'Admin';
+
+    // Auto-load from URL param (from orders page link)
+    const urlParams = new URLSearchParams(window.location.search);
+    const autoId = urlParams.get('id');
+    if (autoId) {
+      document.getElementById('order-id-input').value = autoId;
+      loadSlip();
+    }
+
+    function showMsg(text, type) {
+      document.getElementById('search-msg').innerHTML = `<div class="alert alert-${type}">${text}</div>`;
+    }
+
+    async function loadSlip() {
+      const id = document.getElementById('order-id-input').value.trim();
+      if (!id) { showMsg('Please enter an Order ID', 'error'); return; }
+
+      document.getElementById('slip-wrapper').style.display = 'none';
+      document.getElementById('search-msg').innerHTML = '';
+
+      const order = await adminApi.getSlip(id);
+      if (!order || !order._id) {
+        showMsg(order.msg || 'Order not found. Check the ID and try again.', 'error');
+        return;
+      }
+
+      // Populate the slip
+      document.getElementById('slip-order-id').textContent = order._id;
+      document.getElementById('slip-customer').textContent = order.customerName || 'Unknown';
+      document.getElementById('slip-date').textContent = new Date(order.date).toLocaleString('en-IN');
+      document.getElementById('slip-payment').textContent = order.paymentMethod;
+      document.getElementById('slip-status').textContent = order.status.toUpperCase();
+
+      document.getElementById('slip-items-body').innerHTML = order.items.map(item => `
+        <tr>
+          <td>${item.name}</td>
+          <td style="color:#64748b">${item.category || '—'}</td>
+          <td style="text-align:center">${item.quantity}</td>
+          <td style="text-align:right">₹${item.price.toFixed(2)}</td>
+          <td style="text-align:right">₹${(item.price * item.quantity).toFixed(2)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('slip-total').textContent = `Total: ₹${order.totalAmount.toFixed(2)}`;
+      document.getElementById('slip-wrapper').style.display = 'block';
+    }
+  </script>
+</body>
+
+</html>

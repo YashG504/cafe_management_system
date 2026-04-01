@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customers — Admin Panel</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <h1>☕ Irani Cafe</h1>
+        <p>Admin Panel</p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+        <a href="orders.html" class="nav-item"><span class="icon">📋</span> Orders</a>
+        <a href="customers.html" class="nav-item active"><span class="icon">👥</span> Customers</a>
+        <a href="reviews.html" class="nav-item"><span class="icon">⭐</span> Reviews</a>
+        <a href="slip.html" class="nav-item"><span class="icon">🧾</span> Generate Slip</a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary btn-block" onclick="adminApi.logout()">🚪 Logout</button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <div class="topbar">
+        <h2>Customers</h2>
+        <span id="admin-name" class="admin-badge">Admin</span>
+      </div>
+      <div class="page-content">
+        <!-- Customer List -->
+        <div class="card" id="customer-list-card">
+          <div class="card-header">
+            <h3>All Customers</h3>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Total Orders</th>
+                  <th>Total Spent</th>
+                  <th>Last Order</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="customers-body">
+                <tr>
+                  <td colspan="6" class="loading">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Customer Detail Panel -->
+        <div class="customer-detail" id="detail-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+            <div>
+              <h3 id="detail-name" style="font-size:1.1rem;font-weight:600"></h3>
+              <p id="detail-email" style="color:#64748b;font-size:0.875rem"></p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="closeDetail()">✕ Close</button>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Payment</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="detail-orders-body">
+                <tr>
+                  <td colspan="6" class="loading">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="detail-summary"
+            style="margin-top:1rem;padding:0.875rem;background:#f8fafc;border-radius:8px;font-size:0.875rem"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    if (!adminApi.isAdmin()) window.location.href = '../login.html';
+    const user = adminApi.getAdminUser();
+    if (user) document.getElementById('admin-name').textContent = user.name || 'Admin';
+
+    function statusBadge(s) {
+      const cls = { live: 'badge-live', completed: 'badge-completed', cancelled: 'badge-cancelled' };
+      return `<span class="badge ${cls[s] || ''}">${s}</span>`;
+    }
+
+    async function loadCustomers() {
+      const customers = await adminApi.getCustomers();
+      const tbody = document.getElementById('customers-body');
+      if (!customers.length) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="icon">👤</div><p>No customers yet</p></div></td></tr>`;
+        return;
+      }
+      tbody.innerHTML = customers.map(c => `
+        <tr>
+          <td><strong>${c.customerName || 'Unknown'}</strong></td>
+          <td>${c.email || '—'}</td>
+          <td>${c.totalOrders}</td>
+          <td>₹${c.totalSpent.toFixed(2)}</td>
+          <td>${new Date(c.lastOrder).toLocaleDateString('en-IN')}</td>
+          <td>
+            <button class="btn btn-primary btn-sm" onclick="loadCustomerDetail('${c._id}','${c.customerName}','${c.email}')">
+              📄 View History
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadCustomerDetail(id, name, email) {
+      document.getElementById('detail-name').textContent = name || 'Unknown';
+      document.getElementById('detail-email').textContent = email || '';
+      document.getElementById('detail-panel').classList.add('visible');
+      document.getElementById('detail-orders-body').innerHTML = `<tr><td colspan="6" class="loading">Loading...</td></tr>`;
+      document.getElementById('detail-summary').innerHTML = '';
+
+      // Scroll to detail panel
+      document.getElementById('detail-panel').scrollIntoView({ behavior: 'smooth' });
+
+      const data = await adminApi.getCustomerOrders(id);
+      const orders = data.orders || [];
+      const tbody = document.getElementById('detail-orders-body');
+
+      if (!orders.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:1.5rem;color:#64748b">No orders found</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = orders.map(o => `
+        <tr>
+          <td style="font-family:monospace;font-size:0.8rem">${o._id.slice(-8).toUpperCase()}</td>
+          <td style="font-size:0.8rem;color:#64748b">${o.items.map(i => `${i.name} ×${i.quantity}`).join(', ')}</td>
+          <td>₹${o.totalAmount.toFixed(2)}</td>
+          <td>${o.paymentMethod}</td>
+          <td>${statusBadge(o.status)}</td>
+          <td>${new Date(o.date).toLocaleDateString('en-IN')}</td>
+        </tr>
+      `).join('');
+
+      const totalSpent = orders.reduce((s, o) => s + o.totalAmount, 0);
+      document.getElementById('detail-summary').innerHTML = `
+        <strong>Summary:</strong> ${orders.length} orders &nbsp;|&nbsp;
+        Total spent: <strong>₹${totalSpent.toFixed(2)}</strong> &nbsp;|&nbsp;
+        Completed: <strong>${orders.filter(o => o.status === 'completed').length}</strong>
+      `;
+    }
+
+    function closeDetail() {
+      document.getElementById('detail-panel').classList.remove('visible');
+    }
+
+    loadCustomers();
+  </script>
+</body>
+
+</html>

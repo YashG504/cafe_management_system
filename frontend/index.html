@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Irani Cafe — Menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/enhanced.css">
+</head>
+<script>
+  if (!localStorage.getItem('token')) window.location.href = 'login.html';
+</script>
+
+<body>
+  <!-- ── Navbar ───────────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="logo cafe-logo">☕ Irani Cafe</a>
+
+      <div class="nav-search">
+        <input type="text" id="search-input" placeholder="Search menu…" autocomplete="off">
+        <span class="search-icon">🔍</span>
+      </div>
+
+      <div class="nav-links" id="user-links">
+        <a href="profile.html" class="nav-link tooltip" data-tip="My Profile">👤 <span
+            id="nav-user-name">Profile</span></a>
+        <a href="orders.html" class="nav-link tooltip" data-tip="My Orders">📋 Orders</a>
+        <a href="favorites.html" class="nav-link tooltip" data-tip="Favorites">❤️ <span id="fav-count-badge"
+            class="nav-badge">0</span></a>
+        <a href="cart.html" class="nav-link tooltip cart-link" data-tip="Cart">
+          🛒 <span id="cart-count" class="nav-badge">0</span>
+        </a>
+        <a href="#" id="logout-btn" class="nav-link logout-link">Logout</a>
+      </div>
+      <div class="nav-links" id="auth-links" style="display:none">
+        <a href="login.html" class="nav-link">Login</a>
+        <a href="signup.html" class="nav-link btn-nav">Sign Up</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Hero Banner ─────────────────────────────────────────────── -->
+  <div class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">Good <span id="greeting-time">morning</span>, <span id="hero-name">friend</span>! ☕</h1>
+      <p class="hero-sub">What would you like to enjoy today?</p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-pill">🍽️ <strong>18</strong> items</div>
+      <div class="stat-pill">⭐ <strong>4.8</strong> avg rating</div>
+      <div class="stat-pill">⚡ <strong>15 min</strong> avg prep</div>
+    </div>
+  </div>
+
+  <!-- ── Main Content ─────────────────────────────────────────────── -->
+  <div class="page-container">
+
+    <!-- Category Filters -->
+    <div class="filter-bar">
+      <button class="filter-btn active" data-category="All">🍽️ All</button>
+      <button class="filter-btn" data-category="Coffee">☕ Coffee</button>
+      <button class="filter-btn" data-category="Snacks">🥪 Snacks</button>
+      <button class="filter-btn" data-category="Desserts">🍰 Desserts</button>
+      <button class="filter-btn" data-category="Beverages">🥤 Beverages</button>
+      <button class="filter-btn" data-category="Favorites" id="fav-filter-btn">❤️ Favorites</button>
+    </div>
+
+    <!-- Results info -->
+    <div class="results-info" id="results-info"></div>
+
+    <!-- Menu Grid -->
+    <div id="menu-grid" class="menu-grid"></div>
+  </div>
+
+  <!-- ── Floating Cart Button ────────────────────────────────────── -->
+  <a href="cart.html" class="floating-cart" id="floating-cart" style="display:none">
+    🛒 View Cart · <span id="floating-cart-count">0</span> items · ₹<span id="floating-cart-total">0</span>
+  </a>
+
+  <!-- ── Toast ──────────────────────────────────────────────────── -->
+  <div id="toast"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Favourites — Irani Cafe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/enhanced.css">
+</head>
+<script>if (!localStorage.getItem('token')) window.location.href = 'login.html';</script>
+
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="logo cafe-logo">☕ Irani Cafe</a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">🍽️ Menu</a>
+        <a href="orders.html" class="nav-link">📋 Orders</a>
+        <a href="profile.html" class="nav-link">👤 Profile</a>
+        <a href="cart.html" class="nav-link">🛒 Cart <span id="cart-count" class="nav-badge">0</span></a>
+        <a href="#" id="logout-btn" class="nav-link logout-link">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div style="background:linear-gradient(135deg,#4a2c1a,#6F4E37);padding:2rem;text-align:center">
+    <h1 style="font-family:'Playfair Display',serif;color:#fff;font-size:2rem">❤️ My Favourites</h1>
+    <p style="color:rgba(255,255,255,0.7);margin-top:0.5rem">Your saved menu items</p>
+  </div>
+
+  <div class="page-container">
+    <div id="fav-count-info" class="results-info"></div>
+    <div id="fav-grid" class="menu-grid"></div>
+  </div>
+
+  <a href="cart.html" class="floating-cart" id="floating-cart" style="display:none">
+    🛒 View Cart · <span id="floating-cart-count">0</span> items · ₹<span id="floating-cart-total">0</span>
+  </a>
+
+  <div id="toast"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderFavorites();
+    });
+
+    function renderFavorites() {
+      const fav = JSON.parse(localStorage.getItem('favorites') || '[]');
+      const grid = document.getElementById('fav-grid');
+      const info = document.getElementById('fav-count-info');
+
+      // The products array is available from main.js
+      const favItems = (window.products || []).filter(p => fav.includes(p.id));
+      if (info) info.textContent = `${favItems.length} saved item${favItems.length !== 1 ? 's' : ''}`;
+
+      if (favItems.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="es-icon">💔</div>
+            <h3>No favourites yet</h3>
+            <p>Tap the ❤️ heart on any menu item to save it here.</p>
+            <a href="index.html" style="display:inline-block;margin-top:1rem;padding:0.6rem 1.5rem;background:#6F4E37;color:#fff;border-radius:8px;font-weight:600;text-decoration:none">Browse Menu</a>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = favItems.map(product => {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const cartItem = cart.find(c => c.id === product.id);
+        const inCart = !!cartItem;
+        return `
+        <div class="menu-card" id="card-${product.id}">
+          <div class="card-img-wrap">
+            <img src="${product.image}" alt="${product.name}" loading="lazy">
+            <span class="card-category-badge">${product.category}</span>
+            <button class="fav-btn active" onclick="removeFav(${product.id})" title="Remove from favourites">❤️</button>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">${product.name}</h3>
+            <div class="card-rating">
+              <span class="stars">${starsHtml(product.rating)}</span>
+              <span class="rating-count">${product.rating} (${product.reviews})</span>
+            </div>
+            ${product.desc ? `<p style="font-size:0.78rem;color:#6b5344;margin-bottom:0.5rem;line-height:1.4">${product.desc}</p>` : ''}
+            <div class="card-footer">
+              <span class="card-price">₹${product.price}</span>
+              <button class="add-btn ${inCart ? 'in-cart' : ''}" onclick="addToCart(${product.id})" id="add-btn-${product.id}">
+                ${inCart ? `✓ In Cart (${cartItem.quantity})` : '+ Add'}
+              </button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    window.removeFav = (id) => {
+      let fav = JSON.parse(localStorage.getItem('favorites') || '[]');
+      fav = fav.filter(f => f !== id);
+      localStorage.setItem('favorites', JSON.stringify(fav));
+      showToast('💔 Removed from favourites', 'error');
+      renderFavorites();
+    };
+
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) logoutBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      localStorage.removeItem('token'); localStorage.removeItem('user'); localStorage.removeItem('cart');
+      window.location.href = 'login.html';
+    });
+  </script>
+</body>
+
+</html>

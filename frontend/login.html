@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Irani Cafe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            background: #1a0a00;
+        }
+
+        /* ── Left panel ── */
+        .left-panel {
+            width: 42%;
+            background: linear-gradient(160deg, #3d1f00 0%, #6F4E37 55%, #C19A6B 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .left-panel .brand {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .emoji {
+            font-size: 5rem;
+            display: block;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-12px)
+            }
+        }
+
+        .brand h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            color: #fff;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+            line-height: 1.1;
+        }
+
+        .brand p {
+            color: rgba(255, 255, 255, 0.75);
+            margin-top: 0.75rem;
+            font-size: 1rem;
+            letter-spacing: 0.04em;
+        }
+
+        .left-quote {
+            position: relative;
+            z-index: 1;
+            margin-top: 3rem;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.875rem;
+            font-style: italic;
+        }
+
+        /* ── Right panel ── */
+        .right-panel {
+            flex: 1;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .form-card {
+            width: 100%;
+            max-width: 460px;
+        }
+
+        .form-card h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 0.25rem;
+        }
+
+        .form-card .subtitle {
+            color: #64748b;
+            font-size: 0.875rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ── Mode Tabs ── */
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .mode-tab {
+            padding: 0.7rem 0.5rem;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #64748b;
+            background: #f8fafc;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .mode-tab:not(:last-child) {
+            border-right: 1.5px solid #e2e8f0;
+        }
+
+        .mode-tab.active {
+            background: #6F4E37;
+            color: #fff;
+        }
+
+        .mode-tab:hover:not(.active) {
+            background: #fdf8f5;
+            color: #6F4E37;
+        }
+
+        /* ── Role Selector (for Login mode only) ── */
+        .role-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .role-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 0.875rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f8fafc;
+            user-select: none;
+        }
+
+        .role-card:hover {
+            border-color: #6F4E37;
+            background: #fdf8f5;
+        }
+
+        .role-card.active {
+            border-color: #6F4E37;
+            background: linear-gradient(135deg, #fdf5ec, #fff);
+            box-shadow: 0 0 0 3px rgba(111, 78, 55, 0.12);
+        }
+
+        .role-icon {
+            font-size: 1.6rem;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .role-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .role-desc {
+            font-size: 0.72rem;
+            color: #94a3b8;
+            margin-top: 0.15rem;
+        }
+
+        /* ── Fields ── */
+        .field {
+            margin-bottom: 1rem;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.35rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 0.65rem 0.875rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-family: 'Inter', sans-serif;
+            color: #1e293b;
+            background: #fff;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .field input:focus {
+            border-color: #6F4E37;
+            box-shadow: 0 0 0 3px rgba(111, 78, 55, 0.12);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ── Submit btn ── */
+        .submit-btn {
+            width: 100%;
+            padding: 0.85rem;
+            background: linear-gradient(135deg, #6F4E37, #C19A6B);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            margin-top: 0.25rem;
+            transition: opacity 0.2s, transform 0.1s;
+            letter-spacing: 0.03em;
+        }
+
+        .submit-btn:hover {
+            opacity: 0.92;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.99);
+        }
+
+        .divider {
+            text-align: center;
+            margin: 1rem 0;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            position: relative;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 38%;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .divider::before {
+            left: 0;
+        }
+
+        .divider::after {
+            right: 0;
+        }
+
+        .alt-link {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .alt-link a {
+            color: #6F4E37;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .alt-link a:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            padding: 0.7rem 0.875rem;
+            border-radius: 8px;
+            margin-bottom: 0.875rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .alert-success {
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .info-box {
+            background: #fdf8f5;
+            border: 1px solid #e8d5c4;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-size: 0.8rem;
+            color: #6F4E37;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width:700px) {
+            .left-panel {
+                display: none
+            }
+
+            .right-panel {
+                padding: 1.5rem
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="left-panel">
+        <div class="brand">
+            <span class="emoji">☕</span>
+            <h1>Irani Cafe</h1>
+            <p>Taste the tradition, sip the legacy</p>
+        </div>
+        <p class="left-quote">"A cup of coffee shared with a friend<br>is happiness tasted and time well spent."</p>
+    </div>
+
+    <div class="right-panel">
+        <div class="form-card">
+            <h2 id="page-title">Welcome Back</h2>
+            <p class="subtitle" id="page-subtitle">Choose your role to continue</p>
+
+            <!-- Mode Tabs -->
+            <div class="mode-tabs">
+                <button class="mode-tab active" onclick="switchMode('customer-login')">🧑 Customer Login</button>
+                <button class="mode-tab" onclick="switchMode('admin-login')">🔐 Admin Login</button>
+                <button class="mode-tab" onclick="switchMode('admin-register')">➕ Admin Register</button>
+            </div>
+
+            <div id="msg"></div>
+
+            <!-- ── CUSTOMER LOGIN ── -->
+            <div id="form-customer-login">
+                <form id="customer-login-form">
+                    <div class="field"><label>Email Address</label><input type="email" id="cl-email"
+                            placeholder="you@example.com" required></div>
+                    <div class="field"><label>Password</label><input type="password" id="cl-password"
+                            placeholder="••••••••" required></div>
+                    <button type="submit" class="submit-btn">Sign In</button>
+                </form>
+                <div class="divider">or</div>
+                <p class="alt-link">New here? <a href="signup.html">Create a customer account</a></p>
+            </div>
+
+            <!-- ── ADMIN LOGIN ── -->
+            <div id="form-admin-login" class="hidden">
+                <div class="info-box">🔒 This area is for authorized cafe staff only.</div>
+                <form id="admin-login-form">
+                    <div class="field"><label>Admin Email</label><input type="email" id="al-email"
+                            placeholder="admin@example.com" required></div>
+                    <div class="field"><label>Password</label><input type="password" id="al-password"
+                            placeholder="••••••••" required></div>
+                    <button type="submit" class="submit-btn">Sign In as Admin</button>
+                </form>
+            </div>
+
+            <!-- ── ADMIN REGISTER ── -->
+            <div id="form-admin-register" class="hidden">
+                <div class="info-box">⚠️ Max 3 admin accounts allowed. You need the <strong>Admin Secret Key</strong> to
+                    register.</div>
+                <form id="admin-register-form">
+                    <div class="field"><label>Full Name</label><input type="text" id="ar-name" placeholder="Your name"
+                            required></div>
+                    <div class="field"><label>Email Address</label><input type="email" id="ar-email"
+                            placeholder="admin@example.com" required></div>
+                    <div class="field"><label>Password</label><input type="password" id="ar-password"
+                            placeholder="Min 6 characters" required minlength="6"></div>
+                    <div class="field"><label>Admin Secret Key</label><input type="password" id="ar-secret"
+                            placeholder="Enter secret key provided by owner" required></div>
+                    <button type="submit" class="submit-btn">Register Admin Account</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        // ── Auto-redirect if already logged in ──────────────────────────────────────
+        if (localStorage.getItem('adminToken')) {
+            window.location.href = 'admin/dashboard.html';
+        }
+        if (localStorage.getItem('token')) {
+            window.location.href = 'index.html';
+        }
+
+        // ── Mode switching ───────────────────────────────────────────────────────────
+        const titles = {
+            'customer-login': ['Welcome Back 👋', 'Sign in to your customer account'],
+            'admin-login': ['Admin Login 🔐', 'Authorized personnel only'],
+            'admin-register': ['Register Admin ➕', 'Create a new admin account with secret key']
+        };
+        const tabs = document.querySelectorAll('.mode-tab');
+
+        function switchMode(mode) {
+            // Update tabs
+            tabs.forEach((t, i) => {
+                const modes = ['customer-login', 'admin-login', 'admin-register'];
+                t.classList.toggle('active', modes[i] === mode);
+            });
+            // Show/hide forms
+            ['customer-login', 'admin-login', 'admin-register'].forEach(m => {
+                document.getElementById(`form-${m}`).classList.toggle('hidden', m !== mode);
+            });
+            // Update title
+            const [title, sub] = titles[mode];
+            document.getElementById('page-title').textContent = title;
+            document.getElementById('page-subtitle').textContent = sub;
+            document.getElementById('msg').innerHTML = '';
+        }
+
+        function showMsg(text, type) {
+            document.getElementById('msg').innerHTML = `<div class="alert alert-${type}">${text}</div>`;
+        }
+
+        // ── Customer Login ───────────────────────────────────────────────────────────
+        document.getElementById('customer-login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('cl-email').value.trim();
+            const password = document.getElementById('cl-password').value;
+            try {
+                const data = await api.login(email, password);
+                if (!data.token) { showMsg(data.msg || 'Invalid credentials', 'error'); return; }
+                const role = data.user?.role || 'client';
+                if (role === 'admin') {
+                    showMsg('This is an admin account. Use the Admin Login tab.', 'error'); return;
+                }
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                window.location.href = 'index.html';
+            } catch { showMsg('Server error. Is the backend running?', 'error'); }
+        });
+
+        // ── Admin Login ──────────────────────────────────────────────────────────────
+        document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('al-email').value.trim();
+            const password = document.getElementById('al-password').value;
+            try {
+                const data = await api.login(email, password);
+                if (!data.token) { showMsg(data.msg || 'Invalid credentials', 'error'); return; }
+                const role = data.user?.role || 'client';
+                if (role !== 'admin') {
+                    showMsg('This account is not an admin. Use Customer Login.', 'error'); return;
+                }
+                localStorage.setItem('adminToken', data.token);
+                localStorage.setItem('adminUser', JSON.stringify(data.user));
+                window.location.href = 'admin/dashboard.html';
+            } catch { showMsg('Server error. Is the backend running?', 'error'); }
+        });
+
+        // ── Admin Register ───────────────────────────────────────────────────────────
+        document.getElementById('admin-register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('ar-name').value.trim();
+            const email = document.getElementById('ar-email').value.trim();
+            const password = document.getElementById('ar-password').value;
+            const secret = document.getElementById('ar-secret').value.trim();
+
+            if (!name || !email || !password || !secret) {
+                showMsg('Please fill in all fields', 'error'); return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/auth/admin/signup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password, adminSecret: secret })
+                });
+                const data = await res.json();
+                if (data.token) {
+                    showMsg('✅ Admin account created! Redirecting to admin panel...', 'success');
+                    localStorage.setItem('adminToken', data.token);
+                    localStorage.setItem('adminUser', JSON.stringify({ name, email, role: 'admin' }));
+                    setTimeout(() => window.location.href = 'admin/dashboard.html', 1500);
+                } else {
+                    showMsg(data.msg || 'Registration failed', 'error');
+                }
+            } catch { showMsg('Server error. Is the backend running?', 'error'); }
+        });
+    </script>
+</body>
+
+</html>

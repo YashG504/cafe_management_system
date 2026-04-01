@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders — Admin Panel</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <h1>☕ Irani Cafe</h1>
+        <p>Admin Panel</p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+        <a href="orders.html" class="nav-item active"><span class="icon">📋</span> Orders</a>
+        <a href="customers.html" class="nav-item"><span class="icon">👥</span> Customers</a>
+        <a href="reviews.html" class="nav-item"><span class="icon">⭐</span> Reviews</a>
+        <a href="slip.html" class="nav-item"><span class="icon">🧾</span> Generate Slip</a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary btn-block" onclick="adminApi.logout()">🚪 Logout</button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <div class="topbar">
+        <h2>Order Management</h2>
+        <span id="admin-name" class="admin-badge">Admin</span>
+      </div>
+      <div class="page-content">
+        <div class="card">
+          <!-- Filters -->
+          <div class="filter-bar">
+            <div class="filter-group">
+              <label>Status</label>
+              <select id="filter-status">
+                <option value="">All</option>
+                <option value="live">Live</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label>Customer Name</label>
+              <input type="text" id="filter-customer" placeholder="Search name...">
+            </div>
+            <div class="filter-group">
+              <label>From Date</label>
+              <input type="date" id="filter-start">
+            </div>
+            <div class="filter-group">
+              <label>To Date</label>
+              <input type="date" id="filter-end">
+            </div>
+            <button class="btn btn-primary" onclick="loadOrders()">🔍 Apply</button>
+            <button class="btn btn-secondary" onclick="clearFilters()">✕ Clear</button>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Payment</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="orders-body">
+                <tr>
+                  <td colspan="8" class="loading">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Update Modal -->
+  <div class="modal-overlay" id="status-modal">
+    <div class="modal-box">
+      <h3>Update Order Status</h3>
+      <p style="color:#64748b;font-size:0.875rem;margin-bottom:1rem">Order: <strong id="modal-order-id"></strong></p>
+      <div class="form-group">
+        <label>New Status</label>
+        <select id="new-status">
+          <option value="live">Live</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="applyStatusChange()">Update</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    if (!adminApi.isAdmin()) window.location.href = '../login.html';
+    const user = adminApi.getAdminUser();
+    if (user) document.getElementById('admin-name').textContent = user.name || 'Admin';
+
+    let editingOrderId = null;
+
+    function statusBadge(s) {
+      const cls = { live: 'badge-live', completed: 'badge-completed', cancelled: 'badge-cancelled' };
+      return `<span class="badge ${cls[s] || ''}">${s}</span>`;
+    }
+
+    async function loadOrders() {
+      const filters = {
+        status: document.getElementById('filter-status').value,
+        customer: document.getElementById('filter-customer').value,
+        startDate: document.getElementById('filter-start').value,
+        endDate: document.getElementById('filter-end').value
+      };
+      document.getElementById('orders-body').innerHTML = `<tr><td colspan="8" class="loading">Loading...</td></tr>`;
+      const orders = await adminApi.getOrders(filters);
+      const tbody = document.getElementById('orders-body');
+
+      if (!orders.length) {
+        tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="icon">📭</div><p>No orders found</p></div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = orders.map(o => `
+        <tr>
+          <td style="font-family:monospace;font-size:0.8rem">${o._id.slice(-8).toUpperCase()}</td>
+          <td>${o.customerName || '—'}</td>
+          <td style="font-size:0.8rem;color:#64748b">${o.items.map(i => `${i.name} ×${i.quantity}`).join(', ')}</td>
+          <td>₹${o.totalAmount.toFixed(2)}</td>
+          <td>${o.paymentMethod}</td>
+          <td>${statusBadge(o.status)}</td>
+          <td style="white-space:nowrap">${new Date(o.date).toLocaleDateString('en-IN')}</td>
+          <td>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+              <button class="btn btn-secondary btn-sm" onclick="openStatusModal('${o._id}','${o.status}')">✏️ Status</button>
+              <a href="slip.html?id=${o._id}" class="btn btn-secondary btn-sm">🧾 Slip</a>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function clearFilters() {
+      ['filter-status', 'filter-customer', 'filter-start', 'filter-end'].forEach(id => {
+        const el = document.getElementById(id);
+        el.value = el.tagName === 'SELECT' ? '' : '';
+      });
+      loadOrders();
+    }
+
+    function openStatusModal(id, current) {
+      editingOrderId = id;
+      document.getElementById('modal-order-id').textContent = id.slice(-8).toUpperCase();
+      document.getElementById('new-status').value = current;
+      document.getElementById('status-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('status-modal').classList.remove('open');
+      editingOrderId = null;
+    }
+
+    async function applyStatusChange() {
+      const status = document.getElementById('new-status').value;
+      await adminApi.updateOrderStatus(editingOrderId, status);
+      closeModal();
+      loadOrders();
+    }
+
+    loadOrders();
+  </script>
+</body>
+
+</html>

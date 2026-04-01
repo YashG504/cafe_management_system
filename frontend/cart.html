@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Cart — Irani Cafe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/enhanced.css">
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="logo cafe-logo">☕ Irani Cafe</a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">🍽️ Menu</a>
+        <a href="orders.html" class="nav-link">📋 Orders</a>
+        <a href="#" id="logout-btn" class="nav-link logout-link">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-container" style="max-width:720px">
+    <h1 class="section-hd" style="font-size:1.75rem">🛒 Your Cart</h1>
+
+    <div class="cart-items" id="cart-items-container"><!-- items --></div>
+
+    <div class="cart-items" style="margin-top:1.25rem">
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:1rem;color:#6F4E37">💳 Payment
+        Details</h3>
+
+      <div class="field" style="margin-bottom:1rem">
+        <label
+          style="display:block;font-size:0.78rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:#374151;margin-bottom:0.4rem">Payment
+          Method</label>
+        <select id="payment-method"
+          style="width:100%;padding:0.65rem;border:1.5px solid #e2e8f0;border-radius:10px;font-size:0.875rem;font-family:'Inter',sans-serif;outline:none">
+          <option value="UPI">📱 UPI (Scan to Pay)</option>
+          <option value="Cash">💵 Cash on Delivery</option>
+          <option value="Card">💳 Card Payment</option>
+        </select>
+      </div>
+
+      <div
+        style="display:flex;justify-content:space-between;align-items:center;padding:1rem;background:#fdf5e6;border-radius:10px;margin-bottom:1rem">
+        <span style="font-size:0.9rem;color:#6b5344">Order Total</span>
+        <span style="font-size:1.4rem;font-weight:700;color:#6F4E37">₹<span id="cart-total">0.00</span></span>
+      </div>
+
+      <button id="checkout-btn"
+        style="width:100%;padding:0.9rem;background:linear-gradient(135deg,#6F4E37,#C19A6B);color:#fff;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:opacity 0.2s">
+        ✅ Place Order
+      </button>
+    </div>
+  </div>
+
+  <!-- QR Modal -->
+  <div id="qr-modal" class="modal-overlay"
+    style="position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:300">
+    <div
+      style="background:#fff;border-radius:20px;padding:2rem;max-width:380px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.25)">
+      <h2 style="font-family:'Playfair Display',serif;color:#2d1b0e;margin-bottom:0.5rem">📱 Scan to Pay</h2>
+      <p style="color:#94a3b8;font-size:0.875rem;margin-bottom:1.25rem">Scan the QR code below to complete your payment
+        via UPI</p>
+      <div
+        style="margin:auto;display:inline-block;padding:12px;border:2px solid #e2e8f0;border-radius:12px;margin-bottom:1.25rem">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi://pay?pa=iranicafe@upi&pn=IraniCafe"
+          alt="QR Code" style="display:block;border-radius:8px">
+      </div>
+      <button id="proceed-btn"
+        style="width:100%;padding:0.8rem;background:linear-gradient(135deg,#6F4E37,#C19A6B);color:#fff;border:none;border-radius:10px;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;margin-bottom:0.5rem">
+        ✅ Payment Done — Proceed
+      </button>
+      <button onclick="closeModal('qr-modal')"
+        style="width:100%;padding:0.7rem;background:#f1f5f9;border:none;border-radius:10px;font-size:0.875rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif">
+        Cancel
+      </button>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div id="receipt-modal" class="modal-overlay"
+    style="position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:300">
+    <div
+      style="background:#fff;border-radius:20px;padding:2rem;max-width:400px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.25)">
+      <div style="font-size:3rem;margin-bottom:0.75rem">🎉</div>
+      <h2 style="font-family:'Playfair Display',serif;color:#065f46;margin-bottom:0.25rem">Order Placed!</h2>
+      <p style="color:#94a3b8;font-size:0.875rem;margin-bottom:1.5rem">Thank you for your order at Irani Cafe</p>
+      <div style="background:#f8fafc;border-radius:12px;padding:1.25rem;margin-bottom:1.25rem;text-align:left">
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem">
+          <span style="color:#64748b;font-size:0.875rem">Order ID</span>
+          <span style="font-weight:600;font-size:0.875rem" id="receipt-id">—</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem">
+          <span style="color:#64748b;font-size:0.875rem">Date</span>
+          <span style="font-weight:600;font-size:0.875rem" id="receipt-date">—</span>
+        </div>
+        <div
+          style="display:flex;justify-content:space-between;border-top:1px dashed #e2e8f0;padding-top:0.75rem;margin-top:0.5rem">
+          <span style="color:#6F4E37;font-weight:700">Total Paid</span>
+          <span style="color:#6F4E37;font-weight:800;font-size:1.1rem" id="receipt-amount">—</span>
+        </div>
+      </div>
+      <button id="close-receipt-btn"
+        style="width:100%;padding:0.8rem;background:linear-gradient(135deg,#6F4E37,#C19A6B);color:#fff;border:none;border-radius:10px;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif">
+        🍽️ Back to Menu
+      </button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/cart.js"></script>
+  <script>
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) logoutBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      localStorage.removeItem('token'); localStorage.removeItem('user'); localStorage.removeItem('cart');
+      window.location.href = 'login.html';
+    });
+  </script>
+</body>
+
+</html>
